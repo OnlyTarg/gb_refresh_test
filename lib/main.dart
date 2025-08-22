@@ -9,8 +9,12 @@ void main() async {
   sdk = await GBSDKBuilderApp(
     apiKey: "",
     hostURL: "https://cdn.growthbook.io/",
-    attributes: {},
+    client: DioClient(),
+    attributes: {
+      "userId": "test1234",
+    },
     growthBookTrackingCallBack: (_) {},
+    remoteEval: true,
   ).initialize();
 
   runApp(const MyApp());
@@ -37,22 +41,10 @@ class FeatureDemoPage extends StatefulWidget {
 class _FeatureDemoPageState extends State<FeatureDemoPage> {
   String featureValue = 'Loading...';
 
-  @override
-  void initState() {
-    super.initState();
-    _updateFeatureValue();
-  }
-
   void _updateFeatureValue() {
-    final value = sdk.feature('test-flag').value;
     setState(() {
-      featureValue = value ?? '⚠️ null value';
+      featureValue = sdk.feature('test-flag').value ?? '⚠️ null value';
     });
-  }
-
-  void _refreshFeatures() {
-    sdk.refresh(); // async, not awaited
-    _updateFeatureValue(); // runs immediately
   }
 
   @override
@@ -60,13 +52,18 @@ class _FeatureDemoPageState extends State<FeatureDemoPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('GrowthBook Feature Demo')),
       body: Center(
-        child: Text(
-          'Feature value: $featureValue',
-          style: const TextStyle(fontSize: 20),
-        ),
+        child: Builder(builder: (context) {
+          final value = sdk.feature('test-flag').value;
+          featureValue = value ?? '⚠️ null value';
+
+          return Text(
+            'Feature value: $featureValue',
+            style: const TextStyle(fontSize: 20),
+          );
+        }),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: _refreshFeatures,
+        onPressed: _updateFeatureValue,
         child: const Icon(Icons.refresh),
       ),
     );
