@@ -1,3 +1,5 @@
+// ignore_for_file: avoid_print
+
 import 'package:flutter/material.dart';
 import 'package:growthbook_sdk_flutter/growthbook_sdk_flutter.dart';
 
@@ -7,14 +9,13 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   sdk = await GBSDKBuilderApp(
-    apiKey: "",
-    hostURL: "https://cdn.growthbook.io/",
+    apiKey: const String.fromEnvironment('GROWTHBOOK_API_KEY'),
+    hostURL: "https://cdn.growthbook.io",
     client: DioClient(),
     attributes: {
       "userId": "test1234",
     },
     growthBookTrackingCallBack: (_) {},
-    remoteEval: true,
   ).initialize();
 
   runApp(const MyApp());
@@ -41,9 +42,20 @@ class FeatureDemoPage extends StatefulWidget {
 class _FeatureDemoPageState extends State<FeatureDemoPage> {
   String featureValue = 'Loading...';
 
-  void _updateFeatureValue() {
+  @override
+  void initState() {
+    super.initState();
+    _updateFeatureValue();
+  }
+
+  void _updateFeatureValue() async {
     setState(() {
-      featureValue = sdk.feature('test-flag').value ?? '⚠️ null value';
+      final value = sdk.feature('test-flag').value ?? '⚠️ null value';
+      final value2 = sdk.feature('test-flag').value ?? '⚠️ null value';
+      print('Current value: $value');
+      print('Current value: $value2');
+
+      featureValue = value2;
     });
   }
 
@@ -53,9 +65,6 @@ class _FeatureDemoPageState extends State<FeatureDemoPage> {
       appBar: AppBar(title: const Text('GrowthBook Feature Demo')),
       body: Center(
         child: Builder(builder: (context) {
-          final value = sdk.feature('test-flag').value;
-          featureValue = value ?? '⚠️ null value';
-
           return Text(
             'Feature value: $featureValue',
             style: const TextStyle(fontSize: 20),
